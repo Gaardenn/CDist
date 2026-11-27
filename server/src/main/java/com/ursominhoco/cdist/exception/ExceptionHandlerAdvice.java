@@ -90,15 +90,4 @@ public class ExceptionHandlerAdvice {
     public ApiError handlerLogisticaIndisponivel(LogisticaIndisponivelException exception, HttpServletRequest request) {
         return new ApiError(HttpStatus.SERVICE_UNAVAILABLE.value(), exception.getMessage(), request.getServletPath());
     }
-<<<<<<< HEAD
-
-    // 409 (estoque)
-
-    @ExceptionHandler({EstoqueInsuficienteException.class})
-    @ResponseStatus(HttpStatus.CONFLICT)
-    public ApiError handlerEstoqueInsuficiente(EstoqueInsuficienteException exception, HttpServletRequest request) {
-        return new ApiError(HttpStatus.CONFLICT.value(), exception.getMessage(), request.getServletPath());
-    }
-=======
->>>>>>> 39e99e6 (feat: adiciona LogisticaClient para cotar o frete com erro 503 quando a logística cai)
 }
