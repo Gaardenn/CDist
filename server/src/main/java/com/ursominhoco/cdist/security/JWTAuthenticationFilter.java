@@ -7,6 +7,7 @@ import com.ursominhoco.cdist.entity.Usuario;
 import com.ursominhoco.cdist.security.dto.AuthenticationResponse;
 import com.ursominhoco.cdist.security.dto.UsuarioResponseDTO;
 import com.ursominhoco.cdist.service.AuthService;
+import com.ursominhoco.cdist.service.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,10 +34,12 @@ import java.util.Date;
 public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilter {
     private AuthenticationManager gerenciadorAutenticacao;
     private AuthService authService;
+    private JwtService jwtService;
 
-    public JWTAuthenticationFilter(AuthenticationManager gerenciadorAutenticacao, AuthService authService) {
+    public JWTAuthenticationFilter(AuthenticationManager gerenciadorAutenticacao, AuthService authService, JwtService jwtService) {
         this.gerenciadorAutenticacao = gerenciadorAutenticacao;
         this.authService = authService;
+        this.jwtService = jwtService;
         setFilterProcessesUrl("/usuarios/login");
         setAuthenticationFailureHandler((request, response, exception) -> {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
@@ -67,8 +70,7 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
     protected void successfulAuthentication(@NonNull HttpServletRequest request, HttpServletResponse response, @NonNull
     FilterChain chain, Authentication authResult) throws IOException, ServletException {
         Usuario usuario = (Usuario) authService.loadUserByUsername(authResult.getName());
-        String token = JWT.create().withSubject(authResult.getName()).withExpiresAt(new Date(System.currentTimeMillis()
-                + SecurityConstants.EXPIRATION_TIME)).sign(Algorithm.HMAC512(SecurityConstants.SECRET));
+        String token = jwtService.gerarToken(authResult.getName());
 
         response.setContentType("application/json");
 

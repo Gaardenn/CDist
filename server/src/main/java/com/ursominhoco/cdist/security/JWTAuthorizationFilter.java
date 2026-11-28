@@ -5,6 +5,7 @@ import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.ursominhoco.cdist.entity.Usuario;
 import com.ursominhoco.cdist.service.AuthService;
+import com.ursominhoco.cdist.service.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,10 +20,12 @@ import java.io.IOException;
 
 public class JWTAuthorizationFilter extends BasicAuthenticationFilter {
     private final AuthService authService;
+    private final JwtService jwtService;
 
-    public JWTAuthorizationFilter(AuthenticationManager gerenciadorAutenticacao, AuthService authService) {
+    public JWTAuthorizationFilter(AuthenticationManager gerenciadorAutenticacao, AuthService authService, JwtService jwtService) {
         super(gerenciadorAutenticacao);
         this.authService = authService;
+        this.jwtService = jwtService;
     }
 
     @Override
@@ -42,8 +45,7 @@ public class JWTAuthorizationFilter extends BasicAuthenticationFilter {
         String token = requisicao.getHeader(SecurityConstants.HEADER_STRING);
 
         try {
-            String email = JWT.require(Algorithm.HMAC512(SecurityConstants.SECRET)).build().verify(token.replace(
-                    SecurityConstants.TOKEN_PREFIX, "")).getSubject();
+            String email = jwtService.validarToken(token.replace(SecurityConstants.TOKEN_PREFIX, ""));
 
             if (email != null) {
                 Usuario usuario = (Usuario) authService.loadUserByUsername(email);

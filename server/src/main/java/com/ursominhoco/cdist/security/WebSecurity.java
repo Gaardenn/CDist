@@ -1,6 +1,7 @@
 package com.ursominhoco.cdist.security;
 
 import com.ursominhoco.cdist.service.AuthService;
+import com.ursominhoco.cdist.service.JwtService;
 import lombok.SneakyThrows;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,10 +28,12 @@ import java.util.List;
 public class WebSecurity {
     private final AuthService authService;
     private final AuthenticationEntryPoint pontoEntradaAutenticacao;
+    private final JwtService jwtService;
 
-    public WebSecurity(AuthService authService, AuthenticationEntryPoint pontoEntradaAutenticacao) {
+    public WebSecurity(AuthService authService, AuthenticationEntryPoint pontoEntradaAutenticacao, JwtService jwtService) {
         this.authService = authService;
         this.pontoEntradaAutenticacao = pontoEntradaAutenticacao;
+        this.jwtService = jwtService;
     }
 
     @Bean
@@ -55,8 +58,8 @@ public class WebSecurity {
                 .requestMatchers("/h2-console/**").permitAll().requestMatchers("/produtos/**").permitAll()
                 .requestMatchers("/categorias/**").permitAll().anyRequest().authenticated());
         http.authenticationManager(gerenciadorAutenticacao).addFilter(new
-                JWTAuthenticationFilter(gerenciadorAutenticacao, authService)).addFilter(new
-                JWTAuthorizationFilter(gerenciadorAutenticacao, authService)).sessionManagement(
+                JWTAuthenticationFilter(gerenciadorAutenticacao, authService, jwtService)).addFilter(new
+                JWTAuthorizationFilter(gerenciadorAutenticacao, authService, jwtService)).sessionManagement(
                         s -> s.sessionCreationPolicy(SessionCreationPolicy
                                 .STATELESS));
 
