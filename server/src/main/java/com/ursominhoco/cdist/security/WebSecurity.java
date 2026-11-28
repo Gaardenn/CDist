@@ -80,7 +80,7 @@ public class WebSecurity {
         CorsConfiguration configuration = new CorsConfiguration();
         // Lista das origens autorizadas, no nosso caso que iremos rodar a aplicação localmente o * poderia ser trocado
         // por: http://localhost:porta, em que :porta será a porta em que a aplicação cliente será executada
-        configuration.setAllowedOrigins(List.of("http://localhost:5173"));
+        configuration.setAllowedOrigins(List.of("http://localhost:5173", "https://lojavirtualcdist.vercel.app"));
         // Lista dos métodos HTTP autorizados
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "TRACE", "CONNECT"));
         // Lista dos Headers autorizados, o Authorization será o header que iremos utilizar para transferir o Token
