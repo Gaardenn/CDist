@@ -102,28 +102,6 @@ export function useCart() {
         return desconto;
     }
 
-    const calcularFreteTotal = (): number => {
-        let frete = 0;
-
-        const itensFisicos = cart.filter((p) => p.marcado === true && p.midia === "Física");
-
-        const totais = itensFisicos.reduce((acumulador, p) => {
-            return {
-                peso: acumulador.peso + p.peso,
-                volume: acumulador.volume + p.volume,
-                quant: acumulador.quant + p.quantidade
-            };
-        }, { peso: 0, volume: 0, quant: 0 });
-
-        const { peso, volume, quant } = totais;
-
-        if (itensFisicos.length !== 0) {
-            frete = 7.9 + (peso * 2.5) + (volume * 1.2) - ((quant - 1) * 0.5);
-        }
-
-        return Math.min(frete, 29.9);
-    }
-
     return { cart, adicionarProduto, adicionarUnidade, removerUnidade, removerItem, marcar, todosMarcados, marcarTudo, esvaziar, presentear, quantMarcados, quantTotal, calcularSubtotal,
-        calcularDescontoTotal, calcularFreteTotal };
+        calcularDescontoTotal };
 }

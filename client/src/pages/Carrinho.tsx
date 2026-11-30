@@ -7,7 +7,8 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { Link } from 'react-router-dom';
 import { formatarPreco } from '../utils/formatarPreco';
-import type { CartItem } from '@/commons/types';
+import LogisticaService from '@/services/logistica-service';
+import type { CartItem, CotacaoFreteResponseDTO } from '@/commons/types';
 
 type CarrinhoProps = {
     cart: CartItem[];
@@ -23,33 +24,66 @@ type CarrinhoProps = {
     quantTotal: () => number;
     calcularSubtotal: () => number;
     calcularDescontoTotal: () => number;
-    calcularFreteTotal: () => number;
-
 }
 
-export function Carrinho({cart, adicionarUnidade, removerUnidade, removerItem, marcar, todosMarcados, marcarTudo, esvaziar, presentear, quantMarcados, quantTotal, calcularSubtotal, calcularDescontoTotal, calcularFreteTotal}: CarrinhoProps) {
+export function Carrinho({cart, adicionarUnidade, removerUnidade, removerItem, marcar, todosMarcados, marcarTudo, esvaziar, presentear, quantMarcados, quantTotal, calcularSubtotal, calcularDescontoTotal}: CarrinhoProps) {
     const [todos, setTodos] = useState<boolean>(() => todosMarcados());
     const [quant, setQuant] = useState<number>(() => quantMarcados());
     const [subtotal, setSubtotal] = useState<number>(() => calcularSubtotal());
     const [descontoTotal, setDescontoTotal] = useState<number>(() => calcularDescontoTotal());
-    const [frete, setFrete] = useState<number>(() => calcularFreteTotal());
     const [confirmandoEsvaziar, setConfirmandoEsvaziar] = useState(false);
 
-    function esvaziarCarrinho() {
-        esvaziar();
-        setConfirmandoEsvaziar(false);
-    }
+    const [cep, setCep] = useState("");
+    const [cidade, setCidade] = useState("");
+    const [cotacao, setCotacao] = useState<CotacaoFreteResponseDTO | null>(null);
+    const [erroFrete, setErroFrete] = useState("");
+    const [calculando, setCalculando] = useState(false);
 
-    useEffect(() => {
-    }, []);
+    // so itens marcados de mídia física pagam frete
+    const itensFisicos = cart
+        .filter((p) => p.marcado && p.midia === "Física")
+        .reduce((soma, p) => soma + p.quantidade, 0);
+    const frete = cotacao?.valor ?? 0;
 
     useEffect(() => {
         setTodos(todosMarcados());
         setQuant(quantMarcados());
         setSubtotal(calcularSubtotal());
         setDescontoTotal(calcularDescontoTotal());
-        setFrete(calcularFreteTotal());
+        setCotacao(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [cart]);
+
+    async function calcularFrete(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        setErroFrete("");
+
+        if (cep.replace(/\D/g, "").length !== 8) {
+            setErroFrete("Digite um CEP com 8 dígitos.");
+            return;
+        }
+
+        setCalculando(true);
+        const [respostaCep, respostaFrete] = await Promise.all([
+            LogisticaService.buscarCep(cep),
+            LogisticaService.cotarFrete({ cepDestino: cep, itensFisicos }),
+        ]);
+        setCalculando(false);
+
+        if (!respostaFrete.success || !respostaFrete.data) {
+            setCotacao(null);
+            setErroFrete(respostaFrete.status === 404 ? "CEP não encontrado." : respostaFrete.message);
+            return;
+        }
+
+        setCotacao(respostaFrete.data);
+        setCidade(respostaCep.data ? `${respostaCep.data.cidade} - ${respostaCep.data.estado}` : "");
+    }
+
+    function esvaziarCarrinho() {
+        esvaziar();
+        setConfirmandoEsvaziar(false);
+    }
 
     return (
         <div className="page">
@@ -66,7 +100,9 @@ export function Carrinho({cart, adicionarUnidade, removerUnidade, removerItem, m
                             <ProductItem key={p.id} produto={p} adicionarUnidade={adicionarUnidade} removerUnidade={removerUnidade}
                                 removerItem={removerItem} marcar={marcar} presentear={presentear} />
                         ))}
-                        {cart.length === 0 && (<p className="body-content-cart-empty">Seu carrinho está vazio. <Link to="/">Ver produtos</Link></p>)}
+                        {cart.length === 0 && (
+                            <p className="body-content-cart-empty">Seu carrinho está vazio. <Link to="/">Ver produtos</Link></p>
+                        )}
                         {cart.length > 0 && (
                             <div className="body-content-footer">
                                 <label className="body-content-footer-check">
@@ -130,25 +166,32 @@ export function Carrinho({cart, adicionarUnidade, removerUnidade, removerItem, m
                         </div>
                         <div className="body-content-shipping">
                             <h2 className="body-content-shipping-header">Calcular frete e entrega:</h2>
-                            <form className="body-content-shipping-form">
+                            <form className="body-content-shipping-form" onSubmit={calcularFrete}>
                                 <div className="body-content-shipping-form-input">
                                     <label htmlFor="cep" className="body-content-shipping-form-input-text">Insira seu CEP</label>
-                                    <input type="text" id="cep" name="cep" placeholder="00000-000" className="body-content-shipping-form-input-field" />
+                                    <input type="text" id="cep" name="cep" placeholder="00000-000" inputMode="numeric"
+                                        className="body-content-shipping-form-input-field" value={cep} onChange={(e) => setCep(e.target.value)} />
                                 </div>
                                 <div className="body-content-shipping-form-city body-content-shipping-form-text">
                                     <FontAwesomeIcon icon={faLocationDot} />
-                                    <p>Sua cidade</p>
+                                    <p>{cidade || "Sua cidade"}</p>
                                 </div>
-                                <input type="submit" value="Calcular" className="body-content-shipping-form-submit" />
+                                <input type="submit" value={calculando ? "Calculando..." : "Calcular"} disabled={calculando}
+                                    className="body-content-shipping-form-submit" />
                             </form>
+                            {erroFrete && <p className="body-content-shipping-erro">{erroFrete}</p>}
                             <hr />
                             <div className="body-content-shipping-value">
                                 <p className="body-content-shipping-value-title">Valor</p>
-                                <p className="body-content-shipping-value-money">R$ 11,71</p>
+                                <p className="body-content-shipping-value-money">
+                                    {cotacao ? (cotacao.valor === 0 ? "Grátis" : `R$ ${formatarPreco(cotacao.valor)}`) : "-"}
+                                </p>
                             </div>
                             <div className="body-content-shipping-value">
                                 <p className="body-content-shipping-value-title">Tempo</p>
-                                <p className="body-content-shipping-value-days">até 9 dias úteis</p>
+                                <p className="body-content-shipping-value-days">
+                                    {cotacao ? (cotacao.regiao === null ? "Entrega digital" : `até ${cotacao.prazoDias} dias úteis`) : "-"}
+                                </p>
                             </div>
                         </div>
                     </div>
