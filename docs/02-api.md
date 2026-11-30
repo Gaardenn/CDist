@@ -14,6 +14,8 @@ POST | `/usuarios/login` | público | 200 OK; 401 credenciais inválidas
 POST | `/enderecos` | privado | 201 criado; 400 dados inválidos
 GET | `/enderecos` | privado | 200 OK
 GET | `/enderecos/{id}` | privado | 200 OK; 404 não encontrado
+PUT | `/enderecos/{id}` | privado | 200 OK; 400 dados inválidos; 404 não encontrado ou de outro usuário
+DELETE | `/enderecos/{id}` | privado | 204 sem conteúdo; 404 não encontrado ou de outro usuário
 POST | `/pedidos` | privado | 201 criado; 400 dados inválidos ou CEP sem cotação de frete; 404 endereço ou produto inexistente; 409 estoque insuficiente; 503 logística indisponível
 GET | `/pedidos` | privado | 200 OK; do mais recente para o mais antigo; 401 sem token
 GET | `/pedidos/{id}` | privado | 200 OK; 404 não encontrado ou de outro usuário; 401 sem token
@@ -259,6 +261,61 @@ GET | `/pedidos/{id}` | privado | 200 OK; 404 não encontrado ou de outro usuár
     "estado": "PR"
 }
 ```
+
+### PUT /enderecos/{id}
+
+#### Request
+
+```JSON
+{
+    "cep": "85501260",
+    "logradouro": "Rua Arariboia",
+    "numero": "456",
+    "complemento": null,
+    "bairro": "Centro",
+    "cidade": "Pato Branco",
+    "estado": "PR"
+}
+```
+
+#### Response (200)
+
+```JSON
+{
+    "id": 1,
+    "cep": "85501260",
+    "logradouro": "Rua Arariboia",
+    "numero": "456",
+    "complemento": null,
+    "bairro": "Centro",
+    "cidade": "Pato Branco",
+    "estado": "PR"
+}
+```
+
+#### Response (404) - não existe ou é de outro usuário
+
+```JSON
+{
+    "message": "Endereço não encontrado",
+    "status": 404,
+    "timestamp": 1760000000000,
+    "url": "/enderecos/999",
+    "validationErrors": null
+}
+```
+
+### DELETE /enderecos/{id}
+
+Remove um endereço do usuário logado. Os pedidos já feitos com esse endereço não mudam, porque cada pedido guarda uma cópia do endereço de entrega.
+
+#### Response (204)
+
+Sem corpo.
+
+#### Response (404) - não existe ou é de outro usuário
+
+Mesmo corpo do 404 do `PUT /enderecos/{id}`.
 
 ### POST /pedidos
 

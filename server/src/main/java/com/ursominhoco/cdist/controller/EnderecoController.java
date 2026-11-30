@@ -45,4 +45,16 @@ public class EnderecoController {
         Endereco endereco = enderecoService.obterPorId(id, usuario.getUsername());
         return ResponseEntity.status(HttpStatus.OK).body(enderecoMapper.paraDto(endereco));
     }
+
+    @PutMapping("{id}")
+    public ResponseEntity<EnderecoDTO> atualizar(@PathVariable Long id, @RequestBody @Valid EnderecoDTO endereco, @AuthenticationPrincipal UserDetails usuario) {
+        Endereco atualizado = enderecoService.atualizar(id, enderecoMapper.paraEntidade(endereco), usuario.getUsername());
+        return ResponseEntity.ok(enderecoMapper.paraDto(atualizado));
+    }
+
+    @DeleteMapping("{id}")
+    public ResponseEntity<Void> excluir(@PathVariable Long id, @AuthenticationPrincipal UserDetails usuario) {
+        enderecoService.excluir(id, usuario.getUsername());
+        return ResponseEntity.noContent().build();
+    }
 }

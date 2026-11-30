@@ -45,4 +45,22 @@ public class EnderecoService {
 	}
 	return endereco;
     }
+
+    public Endereco atualizar(Long id, Endereco dados, String email) {
+        Endereco endereco = obterPorId(id, email);
+
+        endereco.setCep(dados.getCep());
+        endereco.setLogradouro(dados.getLogradouro());
+        endereco.setNumero(dados.getNumero());
+        endereco.setComplemento(dados.getComplemento());
+        endereco.setBairro(dados.getBairro());
+        endereco.setCidade(dados.getCidade());
+        endereco.setEstado(dados.getEstado());
+        return enderecoRepository.save(endereco);
+    }
+
+    public void excluir(Long id, String email) {
+        Endereco endereco = obterPorId(id, email);
+        enderecoRepository.delete(endereco);
+    }
 }

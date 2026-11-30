@@ -1,0 +1,166 @@
+.enderecos-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.enderecos-topo .pedidos-button {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.enderecos-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.endereco-card {
+    background-color: #5C0808;
+    border-radius: 1rem;
+    padding: 1.5rem 2rem;
+    color: #EDF2F4;
+    text-align: left;
+    margin-bottom: 1.5rem;
+}
+
+.enderecos-lista .endereco-card {
+    margin-bottom: 0;
+}
+
+.endereco-card p {
+    margin: 0.25rem 0;
+}
+
+.endereco-linha-principal {
+    font-weight: bold;
+    font-size: 1.15rem;
+}
+
+.endereco-form-titulo {
+    margin: 0 0 1rem 0;
+    font-size: 1.5rem;
+}
+
+.endereco-form {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem 1.25rem;
+}
+
+.endereco-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    grid-column: span 2;
+    color: #EDF2F4;
+    font-weight: 600;
+}
+
+.endereco-campo-cep,
+.endereco-campo-uf {
+    grid-column: span 1;
+}
+
+.endereco-campo-largo {
+    grid-column: span 3;
+}
+
+.endereco-campo input {
+    padding: 0.6rem 0.8rem;
+    border-radius: 0.5rem;
+    border: none;
+    font-size: 1rem;
+    font-family: inherit;
+    background-color: #EDF2F4;
+    color: #1C0000;
+}
+
+.endereco-erro {
+    color: #FFB4B2;
+    font-weight: 500;
+}
+
+.endereco-info {
+    opacity: 0.85;
+    font-weight: 500;
+}
+
+.endereco-erro-geral {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.endereco-acoes {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+}
+
+.endereco-acoes button {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.endereco-botao-secundario {
+    padding: 0.675rem 1.75rem;
+    border-radius: 1.875rem;
+    background-color: transparent;
+    color: #EDF2F4;
+    font-weight: 700;
+    border: 1px solid #EDF2F4 !important;
+}
+
+.endereco-card-editando {
+    grid-column: 1 / -1;
+}
+
+.endereco-card-acoes {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.endereco-card-acoes button {
+    padding: 0.4rem 1.1rem;
+    border-radius: 1.875rem;
+    border: 1px solid #EDF2F4;
+    background: transparent;
+    color: #EDF2F4;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.endereco-card-acoes button:hover {
+    background-color: rgba(237, 242, 244, 0.15);
+}
+
+.endereco-card-acoes .endereco-botao-perigo {
+    background-color: #FF3C38;
+    border-color: #FF3C38;
+}
+
+@media (max-width: 700px) {
+    .endereco-form {
+        grid-template-columns: 1fr;
+    }
+
+    .endereco-campo,
+    .endereco-campo-cep,
+    .endereco-campo-uf,
+    .endereco-campo-largo {
+        grid-column: 1 / -1;
+    }
+}
