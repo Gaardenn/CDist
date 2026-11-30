@@ -15,13 +15,15 @@ type EnderecosProps = {
     cart: CartItem[];
 };
 
-const formatarCep = (cep: string) => cep.replace(/^(\d{5})(\d{3})$/, "$1-$2"); // mostra o cep como 00000-000
+const formatarCep = (cep: string) => cep.replace(/^(\d{5})(\d{3})$/, "$1-$2"); // mostra o cep assim 00000-000
 
 export function Enderecos({ quantTotal, cart }: EnderecosProps) {
     const [enderecos, setEnderecos] = useState<EnderecoDTO[]>([]);
     const [loading, setLoading] = useState(true);
     const [erro, setErro] = useState<string | null>(null);
     const [formAberto, setFormAberto] = useState(false);
+    const [editandoId, setEditandoId] = useState<number | null>(null);
+    const [confirmandoExclusaoId, setConfirmandoExclusaoId] = useState<number | null>(null);
     const { showToast } = useToast();
 
     const carregar = useCallback(async () => {
@@ -45,6 +47,24 @@ export function Enderecos({ quantTotal, cart }: EnderecosProps) {
         setEnderecos((atual) => [...atual, novo]);
         setFormAberto(false);
         showToast("Endereço salvo com sucesso!", "sucesso");
+    }
+
+    function aoEditar(editado: EnderecoDTO) {
+        setEnderecos((atual) => atual.map((e) => (e.id === editado.id ? editado : e)));
+        setEditandoId(null);
+        showToast("Endereço atualizado com sucesso!", "sucesso");
+    }
+
+    async function excluir(id: number) {
+        const resposta = await EnderecoService.excluir(id);
+        setConfirmandoExclusaoId(null);
+
+        if (!resposta.success) {
+            showToast(resposta.message, "erro");
+            return;
+        }
+        setEnderecos((atual) => atual.filter((e) => e.id !== id));
+        showToast("Endereço excluído.", "sucesso");
     }
 
     return (
@@ -81,12 +101,36 @@ export function Enderecos({ quantTotal, cart }: EnderecosProps) {
                 {!loading && !erro && enderecos.length > 0 && (
                     <ul className="enderecos-lista">
                         {enderecos.map((e) => (
-                            <li key={e.id} className="endereco-card">
-                                <p className="endereco-linha-principal">
-                                    {e.logradouro}, {e.numero}{e.complemento ? ` - ${e.complemento}` : ""}
-                                </p>
-                                <p>{e.bairro}, {e.cidade} - {e.estado}</p>
-                                <p>CEP {formatarCep(e.cep)}</p>
+                            <li key={e.id} className={`endereco-card ${editandoId === e.id ? "endereco-card-editando" : ""}`}>
+                                {editandoId === e.id ? (
+                                    <>
+                                        <h2 className="endereco-form-titulo">Editar endereço</h2>
+                                        <EnderecoForm inicial={e} onSalvo={aoEditar} onCancelar={() => setEditandoId(null)} />
+                                    </>
+                                ) : (
+                                    <>
+                                        <p className="endereco-linha-principal">
+                                            {e.logradouro}, {e.numero}{e.complemento ? ` - ${e.complemento}` : ""}
+                                        </p>
+                                        <p>{e.bairro}, {e.cidade} - {e.estado}</p>
+                                        <p>CEP {formatarCep(e.cep)}</p>
+
+                                        <div className="endereco-card-acoes">
+                                            {confirmandoExclusaoId === e.id ? (
+                                                <>
+                                                    <span>Excluir este endereço?</span>
+                                                    <button onClick={() => setConfirmandoExclusaoId(null)}>Cancelar</button>
+                                                    <button className="endereco-botao-perigo" onClick={() => excluir(e.id!)}>Excluir</button>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <button onClick={() => { setEditandoId(e.id!); setConfirmandoExclusaoId(null); }}>Editar</button>
+                                                    <button onClick={() => setConfirmandoExclusaoId(e.id!)}>Excluir</button>
+                                                </>
+                                            )}
+                                        </div>
+                                    </>
+                                )}
                             </li>
                         ))}
                     </ul>
