@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { EnderecoDTO } from "@/commons/types";
 import EnderecoService from "@/services/endereco-service";
+import LogisticaService from "@/services/logistica-service";
 import "../styles/Enderecos.css";
 
 type EnderecoFormProps = {
@@ -15,11 +16,36 @@ const VAZIO: EnderecoDTO = {
 
 export function EnderecoForm({ onSalvo, onCancelar }: EnderecoFormProps) {
     const {
-        register, handleSubmit,
+        register, handleSubmit, setValue, setError, clearErrors,
         formState: { errors, isSubmitting },
     } = useForm<EnderecoDTO>({ defaultValues: VAZIO });
 
+    const [buscandoCep, setBuscandoCep] = useState(false);
     const [erroGeral, setErroGeral] = useState("");
+
+    // preenchimento automatico pela api da logistica
+    async function preencherPeloCep(valor: string) {
+        const cep = valor.replace(/\D/g, "");
+        if (cep.length !== 8) return;
+
+        setBuscandoCep(true);
+        const resposta = await LogisticaService.buscarCep(cep);
+        setBuscandoCep(false);
+
+        if (!resposta.success || !resposta.data) {
+            const mensagem = resposta.status === 404 ? "CEP não encontrado."
+                : resposta.status === 0 ? "Serviço de CEP fora do ar. Preencha à mão."
+                : "Não foi possível buscar o CEP. Preencha à mão.";
+            setError("cep", { message: mensagem });
+            return;
+        }
+
+        clearErrors(["cep", "logradouro", "bairro", "cidade", "estado"]);
+        setValue("logradouro", resposta.data.logradouro);
+        setValue("bairro", resposta.data.bairro);
+        setValue("cidade", resposta.data.cidade);
+        setValue("estado", resposta.data.estado);
+    }
 
     async function salvar(dados: EnderecoDTO) {
         setErroGeral("");
@@ -44,8 +70,10 @@ export function EnderecoForm({ onSalvo, onCancelar }: EnderecoFormProps) {
                     {...register("cep", {
                         required: "Informe o CEP.",
                         validate: (v) => v.replace(/\D/g, "").length === 8 || "O CEP precisa ter 8 dígitos.",
+                        onChange: (e) => preencherPeloCep(e.target.value),
                     })}
                 />
+                {buscandoCep && <small className="endereco-info">Buscando CEP...</small>}
                 {errors.cep && <small className="endereco-erro">{errors.cep.message}</small>}
             </label>
 
@@ -99,7 +127,7 @@ export function EnderecoForm({ onSalvo, onCancelar }: EnderecoFormProps) {
                         Cancelar
                     </button>
                 )}
-                <button type="submit" className="pedidos-button" disabled={isSubmitting}>
+                <button type="submit" className="pedidos-button" disabled={isSubmitting || buscandoCep}>
                     {isSubmitting ? "Salvando..." : "Salvar endereço"}
                 </button>
             </div>
