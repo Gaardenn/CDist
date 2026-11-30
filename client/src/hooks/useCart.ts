@@ -91,8 +91,8 @@ export function useCart() {
 
     const calcularDescontoTotal = (): number => {
         let desconto = 0;
-
-        cart.map((p) => p.marcado === true ? desconto += p.desconto * p.quantidade : desconto);
+        
+        cart.map((p) => p.marcado === true ? desconto += p.preco * ((p.desconto ?? 0) / 100) * p.quantidade : desconto);
 
         return desconto;
     }
