@@ -50,8 +50,12 @@ export function useCart() {
         setCart(cart.filter(p => p.id !== produto.id));
     }
 
+    const limparComprados = () => {
+        setCart((atual) => atual.filter((p) => p.marcado !== true));
+    }
+
     const marcar = (produto: CartItem) => {
-        setCart(cart.map((p) => p.id === produto.id ? { ...p, marcado: !produto.marcado} : p));
+        setCart(cart.map((p) => p.id === produto.id ? { ...p, marcado: !produto.marcado } : p));
     }
 
     const todosMarcados = (): boolean => {
@@ -73,7 +77,7 @@ export function useCart() {
     const quantMarcados = (): number => {
         let quant = 0;
 
-        cart.map((p) => p.marcado === true ? quant=quant+p.quantidade : quant);
+        cart.map((p) => p.marcado === true ? quant = quant + p.quantidade : quant);
 
         return quant;
     }
@@ -102,6 +106,8 @@ export function useCart() {
         return desconto;
     }
 
-    return { cart, adicionarProduto, adicionarUnidade, removerUnidade, removerItem, marcar, todosMarcados, marcarTudo, esvaziar, presentear, quantMarcados, quantTotal, calcularSubtotal,
-        calcularDescontoTotal };
+    return {
+        cart, adicionarProduto, adicionarUnidade, removerUnidade, removerItem, limparComprados, marcar, todosMarcados, marcarTudo, esvaziar, presentear, quantMarcados, quantTotal, calcularSubtotal,
+        calcularDescontoTotal
+    };
 }
