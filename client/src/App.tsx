@@ -11,13 +11,14 @@ import { CategoryPage } from './pages/CategoryPage';
 import { ScrollToTop } from './components/ScrollToTop';
 import { ToastProvider } from './context/ToastContext';
 import { Pedidos } from './pages/Pedidos';
+import { Checkout } from './pages/Checkout';
 import './styles/Toast.css';
 import { RequireAuth } from './components/RequireAuth';
 import { Enderecos } from './pages/Enderecos';
 
 export function App() {
-  const { cart, adicionarProduto, adicionarUnidade, removerUnidade, removerItem, marcar, todosMarcados, marcarTudo, esvaziar, presentear, quantMarcados, quantTotal,
-    calcularSubtotal, calcularDescontoTotal } = useCart();
+  const { cart, adicionarProduto, adicionarUnidade, removerUnidade, removerItem, limparComprados, marcar, todosMarcados, marcarTudo, presentear, quantMarcados, quantTotal,
+    calcularSubtotal, calcularDescontoTotal, calcularFreteTotal } = useCart();
   const { queue, adicionarProdutoFila } = useUltimosAcessados();
 
   return (
@@ -33,6 +34,7 @@ export function App() {
           <Route path="/pedidos" element={<RequireAuth><Pedidos quantTotal={quantTotal} cart={cart} /></RequireAuth>} />
           <Route path="/conta/enderecos" element={<RequireAuth><Enderecos quantTotal={quantTotal} cart={cart} /></RequireAuth>} />
           <Route path="/categoria/:slug" element={<CategoryPage quantTotal={quantTotal} cart={cart} />} />
+          <Route path="/checkout" element={<RequireAuth><Checkout cart={cart} quantTotal={quantTotal} limparComprados={limparComprados} /></RequireAuth>} />
         </Routes>
       </ToastProvider>
     </>
