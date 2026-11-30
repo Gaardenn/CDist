@@ -29,8 +29,8 @@ public class LogisticaClient {
      *
      * @param cepDestino CEP do pedido (8 dígitos)
      * @param itensFisicos soma as quantidades dos itens de mídia física
-     * @throws FreteNaoCalculavelException a logística recusou o CEP (440 ou 404)
-     * @throws LogisticaINdisponivelException fora do ar, timeout, 5xx ou resposta inválida
+     * @throws FreteNaoCalculavelException a logística recusou o CEP (400 ou 404)
+     * @throws LogisticaIndisponivelException fora do ar, timeout, 5xx ou resposta inválida
      */
     public BigDecimal cotarFrete(String cepDestino, int itensFisicos) {
         CotacaoFreteResponseDTO resposta;

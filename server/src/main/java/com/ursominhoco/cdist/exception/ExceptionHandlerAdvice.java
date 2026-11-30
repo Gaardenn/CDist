@@ -91,11 +91,17 @@ public class ExceptionHandlerAdvice {
         return new ApiError(HttpStatus.SERVICE_UNAVAILABLE.value(), exception.getMessage(), request.getServletPath());
     }
 
-    // 409 (estoque)
-
+    // 409
     @ExceptionHandler({EstoqueInsuficienteException.class})
     @ResponseStatus(HttpStatus.CONFLICT)
-    public ApiError handlerEstoqueInsuficiente(EstoqueInsuficienteException exception, HttpServletRequest request) {
-        return new ApiError(HttpStatus.CONFLICT.value(), exception.getMessage(), request.getServletPath());
+    public ApiError handlerEstoqueInsuficiente(
+            EstoqueInsuficienteException exception,
+            HttpServletRequest request) {
+
+        return new ApiError(
+                HttpStatus.CONFLICT.value(),
+                exception.getMessage(),
+                request.getServletPath()
+        );
     }
 }
