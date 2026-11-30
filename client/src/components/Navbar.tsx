@@ -5,6 +5,7 @@ import { faMagnifyingGlass, faCartShopping, faUser, faXmark } from '@fortawesome
 import { useEffect, useState } from 'react';
 import { useProducts } from '../hooks/useProducts';
 import type { Jogo, CartItem } from '@/commons/types';
+import { useAuth } from '../context/AuthContext';
 
 type NavbarProps = {
     quantTotal: () => number;
@@ -17,6 +18,16 @@ export default function Navbar({ quantTotal, cart }: NavbarProps) {
     const termoLimpo = termo.trim().toLowerCase();
     const { products, loading: buscando } = useProducts({ size: 100, enabled: termoLimpo !== "" });
     const navigate = useNavigate();
+    const { autenticado, usuario, logout } = useAuth();
+    const [menuAberto, setMenuAberto] = useState(false);
+
+    const primeiroNome = usuario?.nome.split(" ")[0];
+
+    function sair() {
+        setMenuAberto(false);
+        logout();
+        navigate("/");
+    }
 
     useEffect(() => {
         setQuant(quantTotal())
@@ -93,10 +104,27 @@ export default function Navbar({ quantTotal, cart }: NavbarProps) {
                     <span className="navbar-cart-counter">{quant}</span>
                 </Link>
 
-                <Link to="/autenticacao" className="navbar-login">
-                    <span className="navbar-login-icon"><FontAwesomeIcon icon={faUser} /></span>
-                    <span className="navbar-login-text">Login</span>
-                </Link>
+                {autenticado ? (
+                    <div className="navbar-user">
+                        <button className="navbar-login" onClick={() => setMenuAberto(!menuAberto)}>
+                            <span className="navbar-login-icon"><FontAwesomeIcon icon={faUser} /></span>
+                            <span className="navbar-login-text">{primeiroNome}</span>
+                        </button>
+
+                        {menuAberto && (
+                            <div className="navbar-user-menu">
+                                <Link to="/pedidos" onClick={() => setMenuAberto(false)}>Meus pedidos</Link>
+                                <Link to="/conta/enderecos" onClick={() => setMenuAberto(false)}>Meus endereços</Link>
+                                <button onClick={sair}>Sair</button>
+                            </div>
+                        )}
+                    </div>
+                ) : (
+                    <Link to="/autenticacao" className="navbar-login">
+                        <span className="navbar-login-icon"><FontAwesomeIcon icon={faUser} /></span>
+                        <span className="navbar-login-text">Login</span>
+                    </Link>
+                )}
             </div>
         </nav>
     )
