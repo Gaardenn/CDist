@@ -1,6 +1,9 @@
 import { useState } from 'react';
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useToast } from "../context/ToastContext";
+import { useAuth } from "../context/AuthContext";
+import AuthService from "../services/auth-service";
+import type { IResponse } from "@/commons/types";
 import "../styles/Autenticacao.css";
 
 type Mode = "login" | "signup";
@@ -11,12 +14,19 @@ type AuthFormProps = {
 
 export default function AuthForm({ initialMode = "login" }: AuthFormProps) {
     const [mode, setMode] = useState<Mode>(initialMode);
+    const [nome, setNome] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [erro, setErro] = useState("");
     const { showToast } = useToast();
     const navigate = useNavigate();
+    const location = useLocation();
+    const { login } = useAuth();
+    const [enviando, setEnviando] = useState(false);
+
+    // Página de onde o usuário veio
+    const destino = (location.state as { from?: string } | null)?.from ?? "/";
 
     const isLogin = mode === "login";
 
@@ -25,9 +35,26 @@ export default function AuthForm({ initialMode = "login" }: AuthFormProps) {
         setMode(novoModo);
     }
 
-    function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    function mensagemDeErro(resposta: IResponse<unknown>): string {
+        if (resposta.status === 0) return resposta.message;
+        if (resposta.status === 401) return "E-mail ou senha incorretos.";
+        if (resposta.status === 409) return "Este e-mail já está cadastrado.";
+        if (resposta.status === 400 && resposta.error?.validationErrors) {
+            const campos = resposta.error.validationErrors;
+            if (campos.senha) return "A senha precisa ter 6 caracteres ou mais, com letra maiúscula, minúscula e número.";
+            if (campos.nome) return "O nome precisa ter entre 4 e 50 caracteres.";
+            if (campos.email) return "E-mail inválido.";
+        }
+        return resposta.message;
+    }
+
+    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
 
+        if (!isLogin && nome.trim() === "") {
+            setErro("Preencha o nome.");
+            return;
+        }
         if (email === "") {
             setErro("Preencha o e-mail.");
             return;
@@ -53,10 +80,28 @@ export default function AuthForm({ initialMode = "login" }: AuthFormProps) {
         }
 
         setErro("");
-        localStorage.setItem("email", email);
-        localStorage.setItem("password", password);
+        setEnviando(true);
+
+        if (!isLogin) {
+            const cadastro = await AuthService.cadastrar({ nome: nome.trim(), email, senha: password });
+            if (!cadastro.success) {
+                setErro(mensagemDeErro(cadastro));
+                setEnviando(false);
+                return;
+            }
+        }
+
+        const resposta = await AuthService.entrar({ email, senha: password });
+        setEnviando(false);
+
+        if (!resposta.success || !resposta.data) {
+            setErro(mensagemDeErro(resposta));
+            return;
+        }
+
+        login(resposta.data);
         showToast(isLogin ? "Login realizado com sucesso!" : "Conta criada com sucesso!", "sucesso");
-        navigate("/");
+        navigate(destino, { replace: true });
     }
 
     return (
@@ -70,6 +115,15 @@ export default function AuthForm({ initialMode = "login" }: AuthFormProps) {
                     <span>Insira seu endereço de e-mail</span>
                     <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
                 </label>
+
+                <div className={`auth-extra-field ${!isLogin ? "auth-extra-field-open" : ""}`}>
+                    <div className="auth-extra-field-inner">
+                        <label className="auth-field">
+                            <span>Nome</span>
+                            <input type="text" value={nome} onChange={(e) => setNome(e.target.value)} />
+                        </label>
+                    </div>
+                </div>
 
                 <label className="auth-field">
                     <span>Senha</span>
@@ -91,8 +145,8 @@ export default function AuthForm({ initialMode = "login" }: AuthFormProps) {
 
                 {erro && <p className="auth-error">{erro}</p>}
 
-                <button type="submit" className="auth-submit-button">
-                    {isLogin ? "Fazer login" : "Criar conta"}
+                <button type="submit" className="auth-submit-button" disabled={enviando}>
+                    {enviando ? "Aguarde..." : isLogin ? "Fazer login" : "Criar conta"}
                 </button>
 
                 <p className="auth-terms">
