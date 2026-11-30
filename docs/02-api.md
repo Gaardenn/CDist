@@ -268,7 +268,7 @@ GET | `/pedidos/{id}` | privado | 200 OK; 404 não encontrado ou de outro usuár
 
 ```JSON
 {
-    "cep": "85501000",
+    "cep": "85501260",
     "logradouro": "Rua Arariboia",
     "numero": "456",
     "complemento": null,
@@ -283,7 +283,7 @@ GET | `/pedidos/{id}` | privado | 200 OK; 404 não encontrado ou de outro usuár
 ```JSON
 {
     "id": 1,
-    "cep": "85501000",
+    "cep": "85501260",
     "logradouro": "Rua Arariboia",
     "numero": "456",
     "complemento": null,
