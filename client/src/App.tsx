@@ -18,8 +18,8 @@ import { RequireAuth } from './components/RequireAuth';
 import { Enderecos } from './pages/Enderecos';
 
 export function App() {
-  const { cart, adicionarProduto, adicionarUnidade, removerUnidade, removerItem, limparComprados, marcar, todosMarcados, marcarTudo, presentear, quantMarcados, quantTotal,
-    calcularSubtotal, calcularDescontoTotal, calcularFreteTotal } = useCart();
+  const { cart, adicionarProduto, adicionarUnidade, removerUnidade, removerItem, limparComprados, marcar, todosMarcados, marcarTudo, esvaziar, presentear, quantMarcados, quantTotal,
+    calcularSubtotal, calcularDescontoTotal } = useCart();
   const { queue, adicionarProdutoFila } = useUltimosAcessados();
 
   return (

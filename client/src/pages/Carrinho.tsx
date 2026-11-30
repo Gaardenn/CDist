@@ -5,7 +5,7 @@ import { faCartShopping, faLocationDot } from '@fortawesome/free-solid-svg-icons
 import { useEffect, useState } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { formatarPreco } from '../utils/formatarPreco';
 import LogisticaService from '@/services/logistica-service';
 import type { CartItem, CotacaoFreteResponseDTO } from '@/commons/types';
