@@ -1,6 +1,7 @@
 package com.ursominhoco.cdist;
 
 import com.ursominhoco.cdist.dto.UsuarioDTO;
+import com.ursominhoco.cdist.repository.EnderecoRepository;
 import com.ursominhoco.cdist.repository.UsuarioRepository;
 import com.ursominhoco.cdist.service.AuthService;
 import org.junit.jupiter.api.BeforeAll;
@@ -27,9 +28,12 @@ public class AuthServiceTest {
     private AuthService authService;
     @Autowired
     private UsuarioRepository usuarioRepository;
+    @Autowired
+    private EnderecoRepository enderecoRepository;
 
     @BeforeEach
     public void limpa() {
+        enderecoRepository.deleteAll();
         usuarioRepository.deleteAll();
     }
 
