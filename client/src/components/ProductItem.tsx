@@ -14,7 +14,8 @@ type ProductItemProps = {
 }
 
 export function ProductItem({ produto, adicionarUnidade, removerUnidade, removerItem, marcar, presentear }: ProductItemProps) {
-    const { imagem, nome, plataforma, dev, pub, midia, quantidade, marcado, preco, presente } = produto;
+    const { imagem, nome, plataforma, dev, pub, midia, quantidade, marcado, preco, presente, estoque } = produto;
+    const noLimite = estoque !== undefined && quantidade >= estoque;
 
     return (
         <>
@@ -37,7 +38,8 @@ export function ProductItem({ produto, adicionarUnidade, removerUnidade, remover
                                <p className="item-data-extrainfo-quantity-remove-disabled">-</p> :
                                <button className="item-data-quantity-remove" onClick={() => removerUnidade(produto)}>-</button>}
                             <p className="item-data-extrainfo-quantity-value">{quantidade}</p>
-                            <button className="item-data-extrainfo-quantity-add" onClick={() => adicionarUnidade(produto)}>+</button>
+                            <button className="item-data-extrainfo-quantity-add" onClick={() => adicionarUnidade(produto)} disabled={noLimite}
+                                title={noLimite ? "Quantidade máxima em estoque" : undefined}>+</button>
                         </div>
                         <label className="item-data-extrainfo-check">
                             <input type="checkbox" onChange={() => presentear(produto)} />

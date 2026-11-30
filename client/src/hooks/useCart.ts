@@ -18,26 +18,31 @@ export function useCart() {
     }, [cart]);
 
     const adicionarProduto = (produto: Jogo, quant: number): boolean => {
+        if (produto.status === "Esgotado") return false; // esgotado não entra no carrinho
+
+        const limite = produto.estoque ?? Infinity; // a página do produto manda o estoque
         const existe = cart.find((p) => p.id === produto.id);
 
         if (existe) {
             setCart(cart.map((p) => p.id === produto.id ?
-                { ...p, quantidade: p.quantidade + quant } :
+                { ...p, quantidade: Math.min(p.quantidade + quant, limite) } :
                 p));
 
             return false;
         } else {
-            setCart([...cart, { ...produto, quantidade: quant }]);
+            setCart([...cart, { ...produto, quantidade: Math.min(quant, limite) }]);
 
             return true;
         }
     }
 
     const adicionarUnidade = (produto: CartItem) => {
+        if (produto.estoque !== undefined && produto.quantidade >= produto.estoque) return; // não passa do estoque
         setCart(cart.map((p) => p.id === produto.id ? { ...p, quantidade: p.quantidade + 1 } : p));
     }
 
     const removerUnidade = (produto: CartItem) => {
+        if (produto.quantidade <= 1) return; // pra tirar o último usa a lixeira
         setCart(cart.map((p) => p.id === produto.id ? { ...p, quantidade: p.quantidade - 1 } : p));
     }
 
@@ -91,7 +96,7 @@ export function useCart() {
 
     const calcularDescontoTotal = (): number => {
         let desconto = 0;
-        
+
         cart.map((p) => p.marcado === true ? desconto += p.preco * ((p.desconto ?? 0) / 100) * p.quantidade : desconto);
 
         return desconto;

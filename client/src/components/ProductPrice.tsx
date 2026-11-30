@@ -14,6 +14,7 @@ export function ProductPrice({produto, adicionarProduto}: ProductPriceProps) {
     const { preco, desconto = 0 } = produto;
     const precoFinal = preco - preco * (desconto / 100);
     const esgotado = produto.status === "Esgotado";
+    const noLimite = produto.estoque !== undefined && quant >= produto.estoque;
 
     return (
         <div className="product-price-container">
@@ -33,11 +34,11 @@ export function ProductPrice({produto, adicionarProduto}: ProductPriceProps) {
                                 <p>-</p> :
                                 <button type="button" onClick={()=>setQuant(quant - 1)}>-</button>}
                             <span>{quant}</span>
-                            <button type="button" onClick={()=>setQuant(quant + 1)}>+</button>
+                            <button type="button" onClick={()=>setQuant(quant + 1)} disabled={noLimite}>+</button>
                         </div>
                     </div>
                     <div className="delivery-status">Chegará sábado</div>
-                    <div className="stock-info">{esgotado ? "Produto esgotado" : "Estoque disponível"}</div>
+                    <div className="stock-info">{esgotado ? "Produto esgotado" : `${produto.estoque ?? ""} em estoque`}</div>
                 </div>
 
                 <button className="add-to-cart-button" disabled={esgotado} onClick={()=>adicionarProduto(produto, quant)}>
