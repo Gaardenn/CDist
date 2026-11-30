@@ -26,7 +26,7 @@ export function ProductItem({ produto, adicionarUnidade, removerUnidade, remover
                         <path d="M1 4.5L5 9L14 1" strokeWidth="2" stroke={marcado ? "#fff" : "none"} />
                     </svg>
                 </label>
-                <img src={`/${imagem}`} className="item-imagem"/>
+                <img src={imagem} alt={nome} className="item-imagem"/>
                 <div className="item-data">
                     <h2 className="item-data-title">{nome} - {plataforma}</h2>
                     <p className="item-data-subtitle">Developer: {dev} / Publisher: {pub}</p>
