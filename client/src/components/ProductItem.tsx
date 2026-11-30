@@ -21,7 +21,7 @@ export function ProductItem({ produto, adicionarUnidade, removerUnidade, remover
         <>
             <div className="item">
                 <label className="item-check">
-                    <input type="checkbox" onChange={() => { marcar(produto) }} />
+                    <input type="checkbox" checked={!!marcado} onChange={() => { marcar(produto) }} />
                     <svg className="item-checkbox" aria-hidden="true" viewBox="0 0 15 11"
                         fill="none">
                         <path d="M1 4.5L5 9L14 1" strokeWidth="2" stroke={marcado ? "#fff" : "none"} />
@@ -42,7 +42,7 @@ export function ProductItem({ produto, adicionarUnidade, removerUnidade, remover
                                 title={noLimite ? "Quantidade máxima em estoque" : undefined}>+</button>
                         </div>
                         <label className="item-data-extrainfo-check">
-                            <input type="checkbox" onChange={() => presentear(produto)} />
+                            <input type="checkbox" checked={!!presente} onChange={() => presentear(produto)} />
                             <svg className="item-data-extrainfo-checkbox" aria-hidden="true" viewBox="0 0 15 11"
                                 fill="none">
                                 <path d="M1 4.5L5 9L14 1" strokeWidth="2" stroke={presente ? "#fff" : "none"} />

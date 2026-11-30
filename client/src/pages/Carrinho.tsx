@@ -5,7 +5,7 @@ import { faCartShopping, faLocationDot } from '@fortawesome/free-solid-svg-icons
 import { useEffect, useState } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { formatarPreco } from '../utils/formatarPreco';
 import LogisticaService from '@/services/logistica-service';
 import type { CartItem, CotacaoFreteResponseDTO } from '@/commons/types';
@@ -38,6 +38,8 @@ export function Carrinho({cart, adicionarUnidade, removerUnidade, removerItem, m
     const [cotacao, setCotacao] = useState<CotacaoFreteResponseDTO | null>(null);
     const [erroFrete, setErroFrete] = useState("");
     const [calculando, setCalculando] = useState(false);
+
+    const navigate = useNavigate();
 
     // so itens marcados de mídia física pagam frete
     const itensFisicos = cart
@@ -162,7 +164,7 @@ export function Carrinho({cart, adicionarUnidade, removerUnidade, removerItem, m
                                     <span className="body-content-total-value-price">{formatarPreco(Math.max(0, subtotal + frete - descontoTotal))}</span>
                                 </p>
                             </div>
-                            <Link to="/Autenticacao" className="body-content-total-button">Comprar</Link>
+                            <button type="button" className="body-content-total-button" disabled={quant === 0} onClick={() => navigate("/checkout")}>Comprar</button>
                         </div>
                         <div className="body-content-shipping">
                             <h2 className="body-content-shipping-header">Calcular frete e entrega:</h2>

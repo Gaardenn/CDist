@@ -6,3 +6,4 @@ export * from "./endereco";
 export * from "./pedido";
 export * from "./logistica";
 export * from "./catalog";
+export * from "./checkout";
