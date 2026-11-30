@@ -13,6 +13,7 @@ import { ToastProvider } from './context/ToastContext';
 import { Pedidos } from './pages/Pedidos';
 import './styles/Toast.css';
 import { RequireAuth } from './components/RequireAuth';
+import { Enderecos } from './pages/Enderecos';
 
 export function App() {
   const { cart, adicionarProduto, adicionarUnidade, removerUnidade, removerItem, marcar, todosMarcados, marcarTudo, presentear, quantMarcados, quantTotal,
@@ -30,6 +31,7 @@ export function App() {
           <Route path="/informacoes" element={<Informacoes quantTotal={quantTotal} cart={cart} />} />
           <Route path="/autenticacao" element={<Autenticacao />} />
           <Route path="/pedidos" element={<RequireAuth><Pedidos quantTotal={quantTotal} cart={cart} /></RequireAuth>} />
+          <Route path="/conta/enderecos" element={<RequireAuth><Enderecos quantTotal={quantTotal} cart={cart} /></RequireAuth>} />
           <Route path="/categoria/:slug" element={<CategoryPage quantTotal={quantTotal} cart={cart} />} />
         </Routes>
       </ToastProvider>
