@@ -3,6 +3,8 @@ import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import { Loader } from "../components/Loader";
 import { ErrorState } from "../components/ErrorState";
+import { EnderecoForm } from "../components/EnderecoForm";
+import { useToast } from "../context/ToastContext";
 import EnderecoService from "@/services/endereco-service";
 import type { CartItem, EnderecoDTO } from "@/commons/types";
 import "../styles/Pedidos.css";
@@ -13,12 +15,14 @@ type EnderecosProps = {
     cart: CartItem[];
 };
 
-const formatarCep = (cep: string) => cep.replace(/^(\d{5})(\d{3})$/, "$1-$2");
+const formatarCep = (cep: string) => cep.replace(/^(\d{5})(\d{3})$/, "$1-$2"); // mostra o cep como 00000-000
 
 export function Enderecos({ quantTotal, cart }: EnderecosProps) {
     const [enderecos, setEnderecos] = useState<EnderecoDTO[]>([]);
     const [loading, setLoading] = useState(true);
     const [erro, setErro] = useState<string | null>(null);
+    const [formAberto, setFormAberto] = useState(false);
+    const { showToast } = useToast();
 
     const carregar = useCallback(async () => {
         setLoading(true);
@@ -37,6 +41,12 @@ export function Enderecos({ quantTotal, cart }: EnderecosProps) {
         carregar();
     }, [carregar]);
 
+    function aoSalvar(novo: EnderecoDTO) {
+        setEnderecos((atual) => [...atual, novo]);
+        setFormAberto(false);
+        showToast("Endereço salvo com sucesso!", "sucesso");
+    }
+
     return (
         <div className="page">
             <Navbar quantTotal={quantTotal} cart={cart} />
@@ -44,13 +54,25 @@ export function Enderecos({ quantTotal, cart }: EnderecosProps) {
             <main className="pedidos-body">
                 <div className="enderecos-topo">
                     <h1 className="pedidos-title">Meus endereços</h1>
+                    {!formAberto && !loading && !erro && (
+                        <button className="pedidos-button" onClick={() => setFormAberto(true)}>
+                            + Adicionar endereço
+                        </button>
+                    )}
                 </div>
+
+                {formAberto && (
+                    <div className="endereco-card">
+                        <h2 className="endereco-form-titulo">Novo endereço</h2>
+                        <EnderecoForm onSalvo={aoSalvar} onCancelar={() => setFormAberto(false)} />
+                    </div>
+                )}
 
                 {loading && <Loader mensagem="Carregando seus endereços..." />}
 
                 {!loading && erro && <ErrorState mensagem={erro} onRetry={carregar} />}
 
-                {!loading && !erro && enderecos.length === 0 && (
+                {!loading && !erro && enderecos.length === 0 && !formAberto && (
                     <div className="pedidos-empty">
                         <p>Você ainda não tem endereços cadastrados.</p>
                     </div>
