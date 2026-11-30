@@ -110,12 +110,15 @@ class PedidoServiceTest {
     @Test
     void criar_ultimasUnidadesLevadasPorOutroPedido_lancaConflitoESemSalvar() {
         // a checagem inicial passa (estoque 5), mas a baixa atômica não encontra mais unidades
+        // e o estoque real no banco já é 1
         cadastrar(produto(2L, "Halo 3", Midia.FISICA, "49.99", "0.20", 5));
         when(logisticaClient.cotarFrete(CEP, 2)).thenReturn(new BigDecimal("15.00"));
         when(produtoRepository.baixarEstoque(2L, 2)).thenReturn(0);
+        when(produtoRepository.buscarEstoque(2L)).thenReturn(1);
 
         assertThatThrownBy(() -> pedidoService.criar(pedido(ENDERECO_ID, item(2L, 2)), EMAIL))
-                .isInstanceOf(EstoqueInsuficienteException.class);
+                .isInstanceOf(EstoqueInsuficienteException.class)
+                .hasMessageContaining("disponível 1, solicitado 2");
 
         verify(pedidoRepository, never()).save(any(Pedido.class));
     }

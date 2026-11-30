@@ -18,4 +18,8 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
     @Modifying
     @Query("update Produto p set p.estoque = p.estoque - :quantidade where p.id = :id and p.estoque >= :quantidade")
     int baixarEstoque(@Param("id") Long id, @Param("quantidade") int quantidade);
+
+    /** Lê o estoque atual direto do banco (não usa entidade em cache) */
+    @Query("select p.estoque from Produto p where p.id = :id")
+    int buscarEstoque(@Param("id") Long id);
 }

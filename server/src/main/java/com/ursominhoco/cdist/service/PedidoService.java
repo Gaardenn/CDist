@@ -68,7 +68,7 @@ public class PedidoService {
         }
 
         // Produto repetido vira um item só. O TreeMap ordena por id, então os produtos são sempre
-        // atualizados na mesma ordem para eivtar deadlock entre pedidos que acontecem ao mesmo tempo
+        // atualizados na mesma ordem para evitar deadlock entre pedidos que acontecem ao mesmo tempo
         Map<Long, Integer> quantidades = new TreeMap<>();
         for (ItemPedidoRequestDTO itemDTO : pedidoRequestDTO.getItens()) {
             quantidades.merge(itemDTO.getProdutoId(), itemDTO.getQuantidade(), Integer::sum);
@@ -117,7 +117,9 @@ public class PedidoService {
 
             if (produtoRepository.baixarEstoque(entrada.getKey(), quantidade) == 0) {
                 // outro pedido levou as últimas unidades depois da checagem do passo 1
-                throw new EstoqueInsuficienteException(produto.getNome(), produto.getEstoque(), quantidade);
+                // relê o estoque no banco
+                int disponivel = produtoRepository.buscarEstoque(entrada.getKey());
+                throw new EstoqueInsuficienteException(produto.getNome(), disponivel, quantidade);
             }
 
             pedido.adicionarItem(PedidoProduto.builder()
