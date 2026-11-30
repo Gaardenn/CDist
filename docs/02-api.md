@@ -1,5 +1,9 @@
 # Contrato da API
 
+> A API principal roda em `http://localhost:8080`. Consultas de CEP e o cálculo de frete ficam na API de logística em `http://localhost:8081`, com contrato próprio em [07-logistica-api.md](07-logistica-api.md).
+>
+> Rotas **privadas** exigem o header `Authorization: Bearer <token>`, com o token devolvido na resposta do `POST /usuarios/login`. Sem token, ou com token inválido, a resposta é `401`.
+
 Método | Rota | Acesso | Obs
 -|-|-|-
 GET | `/categorias` | público | 200 OK
@@ -10,13 +14,13 @@ POST | `/usuarios/login` | público | 200 OK; 401 credenciais inválidas
 POST | `/enderecos` | privado | 201 criado; 400 dados inválidos
 GET | `/enderecos` | privado | 200 OK
 GET | `/enderecos/{id}` | privado | 200 OK; 404 não encontrado
-POST | `/pedidos` | privado | 201 criado; 400 dados inválidos
-GET | `/pedidos` | privado | 200 OK
-GET | `/pedidos/{id}` | privado | 200 OK; 404 não encontrado
+POST | `/pedidos` | privado | 201 criado; 400 dados inválidos ou CEP sem cotação de frete; 404 endereço ou produto inexistente; 409 estoque insuficiente; 503 logística indisponível
+GET | `/pedidos` | privado | 200 OK; do mais recente para o mais antigo; 401 sem token
+GET | `/pedidos/{id}` | privado | 200 OK; 404 não encontrado ou de outro usuário; 401 sem token
 
 ## Exemplos request e response
 
-### GET /categorias 
+### GET /categorias
 
 #### Response (200)
 
@@ -310,12 +314,62 @@ GET | `/pedidos/{id}` | privado | 200 OK; 404 não encontrado
             "subtotal": 699.98
         }
     ],
-    "frete": 0.00,
-    "total": 954.89
+    "frete": 10.00,
+    "total": 966.89
+}
+```
+
+#### Regras
+
+- O `frete` é pedido para a API de logística (`POST /frete/cotacao`) com o CEP do endereço escolhido e a soma das quantidades dos itens de mídia `FISICA`. O valor é gravado no pedido e o client não envia frete
+- Pedido só com itens digitais tem frete `0.00` e não chama a logística
+- O mesmo produto repetido em `itens` é somado em um item só
+- O estoque é validado e baixado na mesma transação do pedido. Se faltar estoque de qualquer item, o pedido inteiro é recusado e nada é baixado
+
+#### Response (409) - estoque insuficiente
+
+```JSON
+{
+    "timestamp": 1792000000000,
+    "status": 409,
+    "message": "Estoque insuficiente para \"God of War Ragnarök\": disponível 1, solicitado 2",
+    "url": "/pedidos",
+    "validationErrors": null
+}
+```
+
+#### Response (503) - logística fora do ar, lenta ou com erro
+
+```JSON
+{
+    "timestamp": 1792000000000,
+    "status": 503,
+    "message": "Serviço de logística indisponível",
+    "url": "/pedidos",
+    "validationErrors": null
+}
+```
+
+#### Response (400) - CEP do endereço sem cotação do frete
+
+```JSON
+{
+    "timestamp": 1792000000000,
+    "status": 400,
+    "message": "Não foi possível calcular o frete: o CEP do endereço é inválido ou não foi encontrado",
+    "url": "/pedidos",
+    "validationErrors": null
 }
 ```
 
 ### GET /pedidos
+
+#### Regras
+
+- Devolve só os pedidos do usuário do token (RN07), do **mais recente para o mais antigo** (`data` decrescente)
+- Cada pedido já vem com os `itens` (produto, quantidade, preço e desconto da compra), o `frete` e o `total`
+- Usuário sem pedidos: `200` com lista vazia (`[]`)
+- Lista sem paginação
 
 #### Response (200)
 
@@ -422,6 +476,10 @@ GET | `/pedidos/{id}` | privado | 200 OK; 404 não encontrado
 ```
 
 ### GET /pedidos/{id}
+
+#### Regras
+
+- `404` quando o pedido não existe ou pertence a outro usuário (RN07). A API não revela que o pedido existe
 
 #### Response (200)
 

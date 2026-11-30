@@ -1,6 +1,7 @@
 package com.ursominhoco.cdist;
 
 import com.ursominhoco.cdist.entity.Usuario;
+import com.ursominhoco.cdist.repository.EnderecoRepository;
 import com.ursominhoco.cdist.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,9 +25,12 @@ public class UsuarioControllerTest {
     private TestRestTemplate testRestTemplate;
     @Autowired
     private UsuarioRepository usuarioRepository;
+    @Autowired
+    private EnderecoRepository enderecoRepository;
 
     @BeforeEach
     public void limparBanco() {
+        enderecoRepository.deleteAll();
         usuarioRepository.deleteAll();
     }
 

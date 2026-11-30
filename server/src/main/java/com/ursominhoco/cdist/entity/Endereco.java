@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Pattern;
 import lombok.*;
 
 @Entity
-@Table(name = "enderecos")
+@Table(name = "endereco")
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
