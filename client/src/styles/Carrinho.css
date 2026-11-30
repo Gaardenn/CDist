@@ -47,7 +47,45 @@
 
 .body-content-footer {
     display: flex;
-    justify-content: start;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.body-content-footer-esvaziar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+    color: #EDF2F4;
+}
+
+.body-content-footer-esvaziar button {
+    padding: 0.4rem 1.1rem;
+    border-radius: 1.875rem;
+    border: 1px solid #EDF2F4;
+    background: transparent;
+    color: #EDF2F4;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.body-content-footer-esvaziar .body-content-footer-perigo {
+    background-color: #FF3C38;
+    border-color: #FF3C38;
+}
+
+.body-content-cart-empty {
+    color: #EDF2F4;
+    font-size: 1.25rem;
+    padding: 2rem 0.5rem;
+}
+
+.body-content-cart-empty a {
+    color: #EDF2F4;
+    font-weight: 700;
 }
 
 .body-content-footer-check {

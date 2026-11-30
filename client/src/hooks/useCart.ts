@@ -55,15 +55,15 @@ export function useCart() {
     }
 
     const todosMarcados = (): boolean => {
-        let todos = true;
-
-        cart.map((p) => p.marcado === false ? todos = false : true);
-
-        return todos;
+        return cart.length > 0 && cart.every((p) => p.marcado === true);
     }
 
-    const marcarTudo = (boolean: boolean) => {
-        cart.map((p) => p.marcado = boolean);
+    const marcarTudo = (valor: boolean) => {
+        setCart(cart.map((p) => ({ ...p, marcado: valor })));
+    }
+
+    const esvaziar = () => {
+        setCart([]);
     }
 
     const presentear = (produto: CartItem) => {
@@ -124,6 +124,6 @@ export function useCart() {
         return Math.min(frete, 29.9);
     }
 
-    return { cart, adicionarProduto, adicionarUnidade, removerUnidade, removerItem, marcar, todosMarcados, marcarTudo, presentear, quantMarcados, quantTotal, calcularSubtotal,
+    return { cart, adicionarProduto, adicionarUnidade, removerUnidade, removerItem, marcar, todosMarcados, marcarTudo, esvaziar, presentear, quantMarcados, quantTotal, calcularSubtotal,
         calcularDescontoTotal, calcularFreteTotal };
 }

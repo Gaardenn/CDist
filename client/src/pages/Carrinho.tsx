@@ -16,7 +16,8 @@ type CarrinhoProps = {
     removerItem: (produto: CartItem) => void;
     marcar: (produto: CartItem) => void;
     todosMarcados: () => boolean;
-    marcarTudo: (boolean: boolean) => void;
+    marcarTudo: (valor: boolean) => void;
+    esvaziar: () => void;
     presentear: (produto: CartItem) => void;
     quantMarcados: () => number;
     quantTotal: () => number;
@@ -26,12 +27,18 @@ type CarrinhoProps = {
 
 }
 
-export function Carrinho({cart, adicionarUnidade, removerUnidade, removerItem, marcar, todosMarcados, marcarTudo, presentear, quantMarcados, quantTotal, calcularSubtotal, calcularDescontoTotal, calcularFreteTotal}: CarrinhoProps) {
+export function Carrinho({cart, adicionarUnidade, removerUnidade, removerItem, marcar, todosMarcados, marcarTudo, esvaziar, presentear, quantMarcados, quantTotal, calcularSubtotal, calcularDescontoTotal, calcularFreteTotal}: CarrinhoProps) {
     const [todos, setTodos] = useState<boolean>(() => todosMarcados());
     const [quant, setQuant] = useState<number>(() => quantMarcados());
     const [subtotal, setSubtotal] = useState<number>(() => calcularSubtotal());
     const [descontoTotal, setDescontoTotal] = useState<number>(() => calcularDescontoTotal());
     const [frete, setFrete] = useState<number>(() => calcularFreteTotal());
+    const [confirmandoEsvaziar, setConfirmandoEsvaziar] = useState(false);
+
+    function esvaziarCarrinho() {
+        esvaziar();
+        setConfirmandoEsvaziar(false);
+    }
 
     useEffect(() => {
     }, []);
@@ -59,19 +66,31 @@ export function Carrinho({cart, adicionarUnidade, removerUnidade, removerItem, m
                             <ProductItem key={p.id} produto={p} adicionarUnidade={adicionarUnidade} removerUnidade={removerUnidade}
                                 removerItem={removerItem} marcar={marcar} presentear={presentear} />
                         ))}
-                        <div className="body-content-footer">
-                            <label className="body-content-footer-check">
-                                <input type="checkbox" onChange={() => {
-                                    marcarTudo(!todos); setTodos(!todos); setSubtotal(calcularSubtotal());
-                                    setQuant(quantMarcados()); setDescontoTotal(calcularDescontoTotal()); setFrete(calcularFreteTotal());
-                                }} />
-                                <svg className="body-content-footer-checkbox" aria-hidden="true" viewBox="0 0 15 11"
-                                    fill="none">
-                                    <path d="M1 4.5L5 9L14 1" strokeWidth="2" stroke={todos ? "#fff" : "none"} />
-                                </svg>
-                                <span className="body-content-footer-check-title">Selecionar Todos</span>
-                            </label>
-                        </div>
+                        {cart.length === 0 && (<p className="body-content-cart-empty">Seu carrinho está vazio. <Link to="/">Ver produtos</Link></p>)}
+                        {cart.length > 0 && (
+                            <div className="body-content-footer">
+                                <label className="body-content-footer-check">
+                                    <input type="checkbox" onChange={() => marcarTudo(!todos)} />
+                                    <svg className="body-content-footer-checkbox" aria-hidden="true" viewBox="0 0 15 11"
+                                        fill="none">
+                                        <path d="M1 4.5L5 9L14 1" strokeWidth="2" stroke={todos ? "#fff" : "none"} />
+                                    </svg>
+                                    <span className="body-content-footer-check-title">Selecionar Todos</span>
+                                </label>
+
+                                <div className="body-content-footer-esvaziar">
+                                    {confirmandoEsvaziar ? (
+                                        <>
+                                            <span>Remover todos os itens?</span>
+                                            <button onClick={() => setConfirmandoEsvaziar(false)}>Cancelar</button>
+                                            <button className="body-content-footer-perigo" onClick={esvaziarCarrinho}>Esvaziar</button>
+                                        </>
+                                    ) : (
+                                        <button onClick={() => setConfirmandoEsvaziar(true)}>Esvaziar carrinho</button>
+                                    )}
+                                </div>
+                            </div>
+                        )}
                     </div>
                     <div className="body-content-sidebar">
                         <div className="body-content-total">
