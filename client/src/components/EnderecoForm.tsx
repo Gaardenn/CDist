@@ -8,17 +8,18 @@ import "../styles/Enderecos.css";
 type EnderecoFormProps = {
     onSalvo: (endereco: EnderecoDTO) => void;
     onCancelar?: () => void;
+    inicial?: EnderecoDTO;
 };
 
 const VAZIO: EnderecoDTO = {
     cep: "", logradouro: "", numero: "", complemento: "", bairro: "", cidade: "", estado: "",
 };
 
-export function EnderecoForm({ onSalvo, onCancelar }: EnderecoFormProps) {
+export function EnderecoForm({ onSalvo, onCancelar, inicial }: EnderecoFormProps) {
     const {
         register, handleSubmit, setValue, setError, clearErrors,
         formState: { errors, isSubmitting },
-    } = useForm<EnderecoDTO>({ defaultValues: VAZIO });
+    } = useForm<EnderecoDTO>({ defaultValues: inicial ?? VAZIO });
 
     const [buscandoCep, setBuscandoCep] = useState(false);
     const [erroGeral, setErroGeral] = useState("");
@@ -49,7 +50,12 @@ export function EnderecoForm({ onSalvo, onCancelar }: EnderecoFormProps) {
 
     async function salvar(dados: EnderecoDTO) {
         setErroGeral("");
-        const resposta = await EnderecoService.criar({ ...dados, estado: dados.estado.toUpperCase() });
+        const endereco = { ...dados, estado: dados.estado.toUpperCase() };
+
+        // com id é put e sem id é um post
+        const resposta = inicial?.id
+            ? await EnderecoService.atualizar(inicial.id, endereco)
+            : await EnderecoService.criar(endereco);
 
         if (!resposta.success || !resposta.data) {
             setErroGeral(resposta.status === 400
