@@ -275,6 +275,49 @@
     margin-bottom: 2px;
 }
 
+button.navbar-login {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.navbar-user {
+    position: relative;
+}
+
+.navbar-user-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    display: flex;
+    flex-direction: column;
+    min-width: 180px;
+    background-color: #edf2f4;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+    z-index: 100;
+}
+
+.navbar-user-menu a,
+.navbar-user-menu button {
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: inherit;
+    color: #5c0808;
+    text-decoration: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.navbar-user-menu a:hover,
+.navbar-user-menu button:hover {
+    background-color: #d9e1e4;
+}
+
 @media (max-width: 768px) {
     .navbar {
         height: auto;
