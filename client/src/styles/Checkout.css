@@ -252,6 +252,19 @@
     text-align: center;
 }
 
+.pedido-confirmado-texto {
+    color: #EDF2F4;
+    margin: 0 0 1.5rem 0;
+    font-size: 1.125rem;
+}
+
+.pedido-confirmado-acoes {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+}
+
 @media (max-width: 900px) {
     .checkout-grid {
         grid-template-columns: 1fr;

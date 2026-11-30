@@ -12,6 +12,7 @@ import { ScrollToTop } from './components/ScrollToTop';
 import { ToastProvider } from './context/ToastContext';
 import { Pedidos } from './pages/Pedidos';
 import { Checkout } from './pages/Checkout';
+import { PedidoConfirmado } from './pages/PedidoConfirmado';
 import './styles/Toast.css';
 import { RequireAuth } from './components/RequireAuth';
 import { Enderecos } from './pages/Enderecos';
@@ -35,6 +36,7 @@ export function App() {
           <Route path="/conta/enderecos" element={<RequireAuth><Enderecos quantTotal={quantTotal} cart={cart} /></RequireAuth>} />
           <Route path="/categoria/:slug" element={<CategoryPage quantTotal={quantTotal} cart={cart} />} />
           <Route path="/checkout" element={<RequireAuth><Checkout cart={cart} quantTotal={quantTotal} limparComprados={limparComprados} /></RequireAuth>} />
+          <Route path="/pedido-confirmado/:id" element={<RequireAuth><PedidoConfirmado quantTotal={quantTotal} cart={cart} /></RequireAuth>} />
         </Routes>
       </ToastProvider>
     </>
